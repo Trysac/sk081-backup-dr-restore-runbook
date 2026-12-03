@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Added the `drplan` CLI (`check` and `render`) with rules SK081-R01 to SK081-R06, JSON and Markdown output, a lite skill with POSIX scripts and the PRO pack.
 - Initial project structure from the factory utility template.

@@ -1,0 +1,17 @@
+# Inert sample inventory used by tests, never executed.
+as_of: 2024-06-01
+systems:
+  - name: orders-db
+    data_domain: eu-west-1
+    backup_domain: us-east-1
+    rpo_hours: 4
+    rto_hours: 8
+    backup_frequency_hours: 1
+    owner: platform-team
+    escalation_contact: oncall-platform
+    last_restore_test: 2024-05-15
+    test_max_age_days: 90
+    restore_steps:
+      - Provision a new database instance
+      - Restore the latest snapshot
+      - Run the smoke tests

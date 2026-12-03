@@ -1,49 +1,63 @@
 # backup-dr-restore-runbook
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Trysac/sk081-backup-dr-restore-runbook/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/sk081-backup-dr-restore-runbook/actions/workflows/ci.yml)
-
-Write and validate backup and disaster recovery runbooks from an inventory file: RPO/RTO per system, restore steps, test cadence, gaps between backup frequency and RPO. Offline
-
-## Problem
-
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
+Offline CLI and agent skill that checks a backup and disaster recovery inventory
+(RPO/RTO per system, restore steps, test cadence) and renders one runbook per
+system. It never runs backups or restores, never touches the network and never
+reads the environment.
 
 ## Install
 
-Maven coordinates `io.github.trysac:backup-dr-restore-runbook`. Until it is published to Maven Central, build
-it from a release tag with `mvn install`, then declare:
+Requires Java 21 and Maven.
 
-```xml
-<dependency>
-  <groupId>io.github.trysac</groupId>
-  <artifactId>backup-dr-restore-runbook</artifactId>
-  <version>0.1.0</version>
-</dependency>
+```sh
+mvn -q package
+alias drplan='java -cp target/classes io.github.trysac.backup_dr_restore_runbook.Main'
 ```
 
-Requires Java 21 or newer. No dependencies outside the standard library.
+The free skill lives in `skill/backup-dr-restore-runbook/` and needs only a POSIX shell.
 
 ## Usage
 
-```java
-import io.github.trysac.backup_dr_restore_runbook.Text;
-
-// normalize trims surrounding whitespace and lower-cases the text.
-String name = Text.normalize("  Hello World "); // "hello world"
-
-// Blank input is rejected explicitly instead of returning an empty string.
-Text.normalize("   "); // throws BlankInputException ("input is blank")
+```sh
+drplan check inventory.yaml [--format json|md] [--as-of YYYY-MM-DD]
+drplan render inventory.yaml [--as-of YYYY-MM-DD]
 ```
 
-## Documentation
+Inventory `inventory.yaml` (inert sample):
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+```yaml
+as_of: 2024-06-01
+systems:
+  - name: orders-db
+    rpo_hours: 1
+    backup_frequency_hours: 24
+    owner: platform
+    escalation_contact: oncall
+    last_restore_test: 2024-05-20
+    data_domain: eu-west-1
+    backup_domain: us-east-1
+```
 
-## License
+Run `drplan check inventory.yaml`:
 
-[MIT](LICENSE) (c) 2026 Miguel Gomez
+```text
+# drplan check
+
+As of: 2024-06-01
+Systems: 1, findings: 1
+
+| Rule | System | Message |
+|---|---|---|
+| SK081-R01 | orders-db | backup every 24 h exceeds the RPO of 1 h |
+```
+
+Rules SK081-R01 to SK081-R06 are described in `docs/rules.md`; flags and the
+inventory format in `docs/usage.md`.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | No findings (`render` also exits 0 when it lists gaps) |
+| 1 | `check` found at least one gap |
+| 2 | Usage error or unreadable or invalid inventory |

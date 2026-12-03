@@ -1,0 +1,22 @@
+# Inert sample inventory used by tests, never executed.
+as_of: 2024-06-01
+systems:
+  - name: billing
+    data_domain: eu-west-1
+    backup_domain: eu-west-1
+    rpo_hours: 1
+    rto_hours: 2
+    backup_frequency_hours: 24
+    restore_steps: []
+  - name: old-cache
+    data_domain: eu-west-1
+    backup_domain: us-east-1
+    rpo_hours: 24
+    rto_hours: 1
+    backup_frequency_hours: 12
+    owner: cache-team
+    escalation_contact: oncall-cache
+    last_restore_test: 2023-01-01
+    test_max_age_days: 180
+    restore_steps:
+      - Flush and rewarm the cache
