@@ -1,6 +1,8 @@
 ---
 name: backup-dr-restore-runbook
 description: "Write and validate backup and disaster recovery runbooks from an inventory file: RPO/RTO per system, restore steps, test cadence, gaps between backup frequency and RPO. Offline. Use when writing a disaster recovery plan or checking backups against RPO and RTO."
+metadata:
+  version: "1.0.0"
 ---
 
 # Backup and disaster recovery runbooks
@@ -9,6 +11,14 @@ description: "Write and validate backup and disaster recovery runbooks from an i
 
 Use for a disaster recovery plan, RPO and RTO questions, a backup restore test, or an audit or
 insurance questionnaire. It reads files only; it never runs a backup or a restore.
+
+## When NOT to use
+
+- Running a restore test: the skill writes and validates runbooks offline; drills are run by your team.
+- Service SLOs and alerting: use sre-runbooks-slo.
+- Finding missing backups in Terraform or Bicep: use well-architected-iac-review.
+- Systems not in an inventory file: list them first; the checks compare inventory RPO and backup frequency.
+- Database migration rollback: use zero-downtime-migrations or deploy-plan-rollback.
 
 ## Agent flow
 
